@@ -2,6 +2,7 @@ package marchack.mixins;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import marchack.events.ModEvents;
@@ -12,7 +13,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -51,7 +54,16 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         if (rendertype != null) {
             VertexConsumer vertexconsumer = buffer.getBuffer(rendertype);
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexconsumer, packedLight, i, flag1 ? 654311423 : -1);
+            if (entity instanceof Player) {
+                ResourceLocation skin = minecraft.player.getSkin().texture();
+                VertexConsumer vertexConsumer1 = buffer.getBuffer(ModEvents.CustomRenderTypes.DECAY);
+                RenderSystem.setShaderTexture(0, skin);
+                original.call(instance, poseStack, vertexConsumer1, packedLight, i, 4555555);
+                VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.entityDecal(skin));
+                original.call(instance, poseStack, vertexConsumer2, packedLight, i, -1);
+            } else {
+                original.call(instance, poseStack, vertexconsumer, packedLight, i, flag1 ? 654311423 : -1);
+            }
         }
 
     }

@@ -1,11 +1,14 @@
 package marchack.events;
 
+import com.mojang.authlib.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import marchack.rottenplayer.Rottenplayer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +23,8 @@ public class ModEvents {
     @SubscribeEvent
     public static void registerShader(RegisterShadersEvent event) throws IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.parse("rottenplayer:decay"), DefaultVertexFormat.NEW_ENTITY), shaderInstance -> {
+            AbstractTexture noiseTex = Minecraft.getInstance().getTextureManager().getTexture(ResourceLocation.parse("rottenplayer:noise/noisesample"));
+            shaderInstance.setSampler("NoiseSampler", noiseTex);
             CustomRenderTypes.modifiedAlpha = shaderInstance;
         });
     }
@@ -38,7 +43,7 @@ public class ModEvents {
                 "modifiedAlpha",
                 DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS,
-                1536,
+                256,
                 false,
                 true,
                 RenderType.CompositeState.builder()
