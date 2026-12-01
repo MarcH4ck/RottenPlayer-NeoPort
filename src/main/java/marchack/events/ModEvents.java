@@ -23,7 +23,7 @@ public class ModEvents {
     @SubscribeEvent
     public static void registerShader(RegisterShadersEvent event) throws IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.parse("rottenplayer:decay"), DefaultVertexFormat.NEW_ENTITY), shaderInstance -> {
-            AbstractTexture noiseTex = Minecraft.getInstance().getTextureManager().getTexture(ResourceLocation.parse("rottenplayer:noise/noisesample"));
+            AbstractTexture noiseTex = Minecraft.getInstance().getTextureManager().getTexture(ResourceLocation.parse("rottenplayer:textures/noise/noisesample.png"));
             shaderInstance.setSampler("NoiseSampler", noiseTex);
             CustomRenderTypes.modifiedAlpha = shaderInstance;
         });

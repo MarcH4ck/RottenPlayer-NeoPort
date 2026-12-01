@@ -58,7 +58,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
                 ResourceLocation skin = minecraft.player.getSkin().texture();
                 VertexConsumer vertexConsumer1 = buffer.getBuffer(ModEvents.CustomRenderTypes.DECAY);
                 RenderSystem.setShaderTexture(0, skin);
-                original.call(instance, poseStack, vertexConsumer1, packedLight, i, 4555555);
+                original.call(instance, poseStack, vertexConsumer1, packedLight, i, -1073741825);
                 VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.entityDecal(skin));
                 original.call(instance, poseStack, vertexConsumer2, packedLight, i, -1);
             } else {
