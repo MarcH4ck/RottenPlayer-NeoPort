@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import marchack.events.ModEvents;
+import marchack.events.ModClientEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -56,7 +56,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
             if (entity instanceof Player) {
                 ResourceLocation skin = minecraft.player.getSkin().texture();
-                VertexConsumer vertexConsumer1 = buffer.getBuffer(ModEvents.CustomRenderTypes.DECAY);
+                VertexConsumer vertexConsumer1 = buffer.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
                 RenderSystem.setShaderTexture(0, skin);
                 original.call(instance, poseStack, vertexConsumer1, packedLight, i, -1073741825);
                 VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.entityDecal(skin));

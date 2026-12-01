@@ -1,24 +1,38 @@
 package marchack.events;
 
-import com.mojang.authlib.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import marchack.PlayerSkeleton;
 import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 import java.io.IOException;
 
 @EventBusSubscriber(modid = Rottenplayer.MODID, value = Dist.CLIENT)
-public class ModEvents {
+public class ModClientEvents {
+
+    @SubscribeEvent
+    public static void addPlayerRenderLayer(EntityRenderersEvent.AddLayers event) {
+        for (PlayerSkin.Model skinModel : event.getSkins()) {
+            PlayerRenderer playerRenderer = event.getSkin(skinModel);
+            if (playerRenderer != null) {
+                playerRenderer.addLayer(new PlayerSkeleton(playerRenderer, event.getEntityModels()));
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void registerShader(RegisterShadersEvent event) throws IOException {
