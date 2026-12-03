@@ -2,12 +2,26 @@ package marchack.mixins;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import marchack.PlayerSkeleton;
+import marchack.events.ModClientEvents;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.data.models.model.TexturedModel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelDataManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,6 +32,38 @@ public abstract class PlayerRendererMixin {
             target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"))
     private void rottenplayer$onRenderHand(ModelPart instance, PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, Operation<Void> original,
                                            PoseStack poseStack_, MultiBufferSource buffer_, int combinedLight, AbstractClientPlayer player, ModelPart rendererArm, ModelPart rendererArmwear) {
+        if (true) {
+            ResourceLocation skin = player.getSkin().texture();
+            RenderSystem.setShaderTexture(0, skin);
+            VertexConsumer vc1 = buffer_.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
+            if (instance == rendererArm) {
+                instance.render(poseStack, vc1, packedLight, packedOverlay, -1073741825);
+            }
+            if (instance == rendererArmwear) {
+                instance.render(poseStack, vc1, packedLight, packedOverlay, -1073741825);
+            }
+            VertexConsumer vc2 = buffer_.getBuffer(RenderType.entityDecal(skin));
+            if (instance == rendererArm) {
+                instance.render(poseStack, vc2, packedLight, packedOverlay, -1);
+            }
+            if (instance == rendererArmwear) {
+                instance.render(poseStack, vc2, packedLight, packedOverlay, -1);
+            }
 
+            poseStack.pushPose();
+            boolean isRight = player.getMainArm() == HumanoidArm.RIGHT;
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition part = mesh.getRoot();
+            part.addOrReplaceChild("bone", CubeListBuilder.create().texOffs(40, 16).mirror(!isRight).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 12.0F, 2.0F),
+                    PartPose.ZERO);
+            ModelPart bone = LayerDefinition.create(mesh, 64, 32).bakeRoot();
+            bone.copyFrom(rendererArm);
+
+            VertexConsumer vcBone = buffer_.getBuffer(RenderType.entityCutoutNoCull(PlayerSkeleton.SKELETON_TEXTURE));
+            bone.render(poseStack, vcBone, packedLight, packedOverlay);
+            poseStack.popPose();
+        } else {
+            original.call(instance, poseStack, buffer, packedLight, packedOverlay);
+        }
     }
 }
