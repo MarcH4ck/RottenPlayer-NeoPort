@@ -1,5 +1,4 @@
 {
-  "itemGroup.rottenplayer": "Example Mod Tab",
-  "block.rottenplayer.example_block": "Example Block",
-  "item.rottenplayer.example_item": "Example Item"
+  "item.rottenplayer.rebound_stew": "Rebound Stew",
+  "item.rottenplayer.rotten_stew": "Rotten Stew"
 }
