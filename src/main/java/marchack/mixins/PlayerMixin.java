@@ -1,6 +1,7 @@
 package marchack.mixins;
 
 import marchack.data.ModPlayerData;
+import marchack.items.ModItems;
 import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,6 +36,10 @@ public class PlayerMixin {
                     player.setData(ModPlayerData.ROT, rot+0.05F);
                     player.syncData(ModPlayerData.ROT);
                 }
+            }
+
+            if (food.is(ModItems.REBOUND_STEW)) {
+                player.setData(ModPlayerData.REBOUND, true);
             }
 
 

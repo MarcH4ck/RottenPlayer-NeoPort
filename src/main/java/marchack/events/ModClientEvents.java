@@ -3,6 +3,7 @@ package marchack.events;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import marchack.PlayerSkeleton;
+import marchack.data.ModPlayerData;
 import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -13,11 +14,14 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.io.IOException;
 
@@ -31,6 +35,20 @@ public class ModClientEvents {
             if (playerRenderer != null) {
                 playerRenderer.addLayer(new PlayerSkeleton(playerRenderer, event.getEntityModels()));
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        boolean rebound = player.getData(ModPlayerData.REBOUND);
+        float rot = player.getData(ModPlayerData.ROT);
+        if (rot==0.4F && rebound==true) {
+            player.setData(ModPlayerData.REBOUND, false);
+        }
+        if (rebound) {
+            float next = Mth.approach(rot, 0.4F, -0.01F);
+            player.setData(ModPlayerData.ROT, next);
         }
     }
 
