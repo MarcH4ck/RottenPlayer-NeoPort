@@ -10,6 +10,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.neoforged.fml.common.Mod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,8 +31,7 @@ public class PlayerMixin {
         if (player.hasData(ModPlayerData.ROT) && player.hasData(ModPlayerData.ROT)) {
 
             if (food.is(Items.ROTTEN_FLESH)) {
-                player.setData(ModPlayerData.REBOUND, false);
-                if (rot<=1.0F) {
+                if (rot<1F) {
                     level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SKELETON_CONVERTED_TO_STRAY, SoundSource.PLAYERS, 0.5F, level.random.nextFloat() * 0.1F + 0.2F);
                     player.setData(ModPlayerData.ROT, rot+0.05F);
                     player.syncData(ModPlayerData.ROT);
@@ -42,8 +42,12 @@ public class PlayerMixin {
                 player.setData(ModPlayerData.REBOUND, true);
             }
 
-
-
+            if (food.is(ModItems.ROTTEN_STEW)) {
+                if (rot<1F) {
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SKELETON_CONVERTED_TO_STRAY, SoundSource.PLAYERS, 0.5F, level.random.nextFloat() * 0.1F + 0.2F);
+                    if (rot<0.75F) player.setData(ModPlayerData.ROT, 0.75F); else player.setData(ModPlayerData.ROT, 1F);
+                }
+            }
         }
     }
 }
