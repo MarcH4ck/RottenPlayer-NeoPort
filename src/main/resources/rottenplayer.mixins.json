@@ -4,6 +4,7 @@
   "package": "marchack.mixins",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "PlayerMixin"
   ],
   "client": [
     "LivingEntityRendererMixin",

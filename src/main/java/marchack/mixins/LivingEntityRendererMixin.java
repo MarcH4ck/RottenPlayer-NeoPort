@@ -5,7 +5,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import marchack.data.ModPlayerData;
 import marchack.events.ModClientEvents;
+import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,6 +16,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -54,11 +58,13 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         if (rendertype != null) {
             VertexConsumer vertexconsumer = buffer.getBuffer(rendertype);
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            if (entity instanceof Player) {
+            float rot = minecraft.player.getData(ModPlayerData.ROT);
+            if (entity instanceof Player && rot>0.4F) {
                 ResourceLocation skin = minecraft.player.getSkin().texture();
                 VertexConsumer vertexConsumer1 = buffer.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
                 RenderSystem.setShaderTexture(0, skin);
-                original.call(instance, poseStack, vertexConsumer1, packedLight, i, -1073741825);
+                int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
+                original.call(instance, poseStack, vertexConsumer1, packedLight, i, l); // -1073741825
                 VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.entityDecal(skin));
                 original.call(instance, poseStack, vertexConsumer2, packedLight, i, -1);
             } else {

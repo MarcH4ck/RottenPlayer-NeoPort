@@ -1,0 +1,44 @@
+package marchack.mixins;
+
+import marchack.data.ModPlayerData;
+import marchack.rottenplayer.Rottenplayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(Player.class)
+public class PlayerMixin {
+
+    @Inject(method = "eat", at = @At("HEAD"))
+    private void rottenplayer$onEat(Level level, ItemStack food, FoodProperties foodProperties, CallbackInfoReturnable<ItemStack> cir) {
+        if (level.isClientSide()) return;
+
+        Player player = (Player) (Object) this;
+        float rot = player.getData(ModPlayerData.ROT);
+        boolean rebound = player.getData(ModPlayerData.REBOUND);
+
+        Rottenplayer.LOGGER.info(String.valueOf(rot));
+        if (player.hasData(ModPlayerData.ROT) && player.hasData(ModPlayerData.ROT)) {
+
+            if (food.is(Items.ROTTEN_FLESH)) {
+                player.setData(ModPlayerData.REBOUND, false);
+                if (rot<=1.0F) {
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SKELETON_CONVERTED_TO_STRAY, SoundSource.PLAYERS, 0.5F, level.random.nextFloat() * 0.1F + 0.2F);
+                    player.setData(ModPlayerData.ROT, rot+0.05F);
+                    player.syncData(ModPlayerData.ROT);
+                }
+            }
+
+
+
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package marchack.rottenplayer;
 
 import com.mojang.logging.LogUtils;
+import marchack.data.ModPlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -39,7 +40,7 @@ public class Rottenplayer {
     // Define mod id in a common place for everything to reference
     public static final String MODID = "rottenplayer";
     // Directly reference a slf4j logger
-    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LogUtils.getLogger();
     // Create a Deferred Register to hold Blocks which will all be registered under the "rottenplayer" namespace
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     // Create a Deferred Register to hold Items which will all be registered under the "rottenplayer" namespace
@@ -78,6 +79,7 @@ public class Rottenplayer {
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
 
+        ModPlayerData.register(modEventBus);
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
 

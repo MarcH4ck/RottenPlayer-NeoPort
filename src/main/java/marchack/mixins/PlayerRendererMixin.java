@@ -6,7 +6,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import marchack.PlayerSkeleton;
+import marchack.data.ModPlayerData;
 import marchack.events.ModClientEvents;
+import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -19,6 +21,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.data.models.model.TexturedModel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelDataManager;
@@ -32,15 +36,18 @@ public abstract class PlayerRendererMixin {
             target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"))
     private void rottenplayer$onRenderHand(ModelPart instance, PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, Operation<Void> original,
                                            PoseStack poseStack_, MultiBufferSource buffer_, int combinedLight, AbstractClientPlayer player, ModelPart rendererArm, ModelPart rendererArmwear) {
-        if (true) {
+        float rot = player.getData(ModPlayerData.ROT);
+        Rottenplayer.LOGGER.info(String.valueOf(rot));
+        if (player.getData(ModPlayerData.ROT)>0.4F) {
             ResourceLocation skin = player.getSkin().texture();
             RenderSystem.setShaderTexture(0, skin);
             VertexConsumer vc1 = buffer_.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
+            int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
             if (instance == rendererArm) {
-                instance.render(poseStack, vc1, packedLight, packedOverlay, -1073741825);
+                instance.render(poseStack, vc1, packedLight, packedOverlay, l);
             }
             if (instance == rendererArmwear) {
-                instance.render(poseStack, vc1, packedLight, packedOverlay, -1073741825);
+                instance.render(poseStack, vc1, packedLight, packedOverlay, l);
             }
             VertexConsumer vc2 = buffer_.getBuffer(RenderType.entityDecal(skin));
             if (instance == rendererArm) {
