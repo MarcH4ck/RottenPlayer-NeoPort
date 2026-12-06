@@ -67,6 +67,7 @@ public class ModClientEvents {
         private static ShaderInstance modifiedAlpha;
 
         public static final ByteBufferBuilder BUFFER_DECAY = new ByteBufferBuilder(1536);
+        public static final ByteBufferBuilder BUFFER_DECAL = new ByteBufferBuilder(1536);
 
         private static ShaderStateShard MODIFIED_ALPHA = new ShaderStateShard(() -> modifiedAlpha);
 

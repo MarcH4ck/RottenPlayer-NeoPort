@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import marchack.data.ModPlayerData;
 import marchack.events.ModClientEvents;
@@ -50,6 +51,9 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
         super(context);
     }
 
+    @Unique
+    private static final ByteBufferBuilder EXTRA_BUFFER = new ByteBufferBuilder(1536);
+
     @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
     at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
     private void rottenplayer$onRender(EntityModel instance, PoseStack poseStack, VertexConsumer vertexConsumer,
@@ -65,18 +69,22 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
             float rot = minecraft.player.getData(ModPlayerData.ROT);
             if (entity instanceof Player && rot>0.4F) {
-                MultiBufferSource.BufferSource source = MultiBufferSource.immediate(ModClientEvents.CustomRenderTypes.BUFFER_DECAY);
-
                 ResourceLocation skin = minecraft.player.getSkin().texture();
+
+                SequencedMap<RenderType, ByteBufferBuilder> fixedBuffers = new Object2ObjectLinkedOpenHashMap<>();
+                fixedBuffers.put(ModClientEvents.CustomRenderTypes.DECAY, ModClientEvents.CustomRenderTypes.BUFFER_DECAY);
+                fixedBuffers.put(RenderType.entityDecal(skin), ModClientEvents.CustomRenderTypes.BUFFER_DECAL);
+
+                MultiBufferSource.BufferSource source = MultiBufferSource.immediateWithBuffers(fixedBuffers, EXTRA_BUFFER);
+
                 VertexConsumer vertexConsumer1 = source.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
                 RenderSystem.setShaderTexture(0, skin);
-                int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
-                original.call(instance, poseStack, vertexConsumer1, packedLight, i, l); // -1073741825
-                source.endBatch();
-
                 VertexConsumer vertexConsumer2 = source.getBuffer(RenderType.entityDecal(skin));
-                original.call(instance, poseStack, vertexConsumer2, packedLight, i, -1);
-                source.endBatch();
+
+                int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
+                original.call(instance, poseStack, VertexMultiConsumer.create(vertexConsumer1, vertexConsumer2), packedLight, i, l); // -1073741825
+                source.endBatch(ModClientEvents.CustomRenderTypes.DECAY);
+                source.endBatch(RenderType.entityDecal(skin));
             } else {
                 original.call(instance, poseStack, vertexconsumer, packedLight, i, flag1 ? 654311423 : -1);
             }
