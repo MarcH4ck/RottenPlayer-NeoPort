@@ -3,14 +3,17 @@ package marchack.mixins;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import marchack.data.ModPlayerData;
 import marchack.events.ModClientEvents;
 import marchack.rottenplayer.Rottenplayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -22,9 +25,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import javax.annotation.Nullable;
+import java.util.SequencedMap;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> {
@@ -60,13 +65,18 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
             float rot = minecraft.player.getData(ModPlayerData.ROT);
             if (entity instanceof Player && rot>0.4F) {
+                MultiBufferSource.BufferSource source = MultiBufferSource.immediate(ModClientEvents.CustomRenderTypes.BUFFER_DECAY);
+
                 ResourceLocation skin = minecraft.player.getSkin().texture();
-                VertexConsumer vertexConsumer1 = buffer.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
+                VertexConsumer vertexConsumer1 = source.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
                 RenderSystem.setShaderTexture(0, skin);
                 int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
                 original.call(instance, poseStack, vertexConsumer1, packedLight, i, l); // -1073741825
-                VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.entityDecal(skin));
+                source.endBatch();
+
+                VertexConsumer vertexConsumer2 = source.getBuffer(RenderType.entityDecal(skin));
                 original.call(instance, poseStack, vertexConsumer2, packedLight, i, -1);
+                source.endBatch();
             } else {
                 original.call(instance, poseStack, vertexconsumer, packedLight, i, flag1 ? 654311423 : -1);
             }

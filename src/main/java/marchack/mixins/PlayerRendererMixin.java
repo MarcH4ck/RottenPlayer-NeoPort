@@ -40,8 +40,9 @@ public abstract class PlayerRendererMixin {
         Rottenplayer.LOGGER.info(String.valueOf(rot));
         if (player.getData(ModPlayerData.ROT)>0.4F) {
             ResourceLocation skin = player.getSkin().texture();
+            MultiBufferSource.BufferSource source = MultiBufferSource.immediate(ModClientEvents.CustomRenderTypes.BUFFER_DECAY);
             RenderSystem.setShaderTexture(0, skin);
-            VertexConsumer vc1 = buffer_.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
+            VertexConsumer vc1 = source.getBuffer(ModClientEvents.CustomRenderTypes.DECAY);
             int l = FastColor.ARGB32.color(Mth.floor(rot * 255.0F), -1);
             if (instance == rendererArm) {
                 instance.render(poseStack, vc1, packedLight, packedOverlay, l);
@@ -49,13 +50,16 @@ public abstract class PlayerRendererMixin {
             if (instance == rendererArmwear) {
                 instance.render(poseStack, vc1, packedLight, packedOverlay, l);
             }
-            VertexConsumer vc2 = buffer_.getBuffer(RenderType.entityDecal(skin));
+            source.endBatch();
+
+            VertexConsumer vc2 = source.getBuffer(RenderType.entityDecal(skin));
             if (instance == rendererArm) {
                 instance.render(poseStack, vc2, packedLight, packedOverlay, -1);
             }
             if (instance == rendererArmwear) {
                 instance.render(poseStack, vc2, packedLight, packedOverlay, -1);
             }
+            source.endBatch();
 
             poseStack.pushPose();
             boolean isRight = player.getMainArm() == HumanoidArm.RIGHT;

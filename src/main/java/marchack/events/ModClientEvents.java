@@ -1,5 +1,6 @@
 package marchack.events;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import marchack.PlayerSkeleton;
@@ -64,6 +65,8 @@ public class ModClientEvents {
     public static class CustomRenderTypes extends RenderType {
 
         private static ShaderInstance modifiedAlpha;
+
+        public static final ByteBufferBuilder BUFFER_DECAY = new ByteBufferBuilder(1536);
 
         private static ShaderStateShard MODIFIED_ALPHA = new ShaderStateShard(() -> modifiedAlpha);
 
